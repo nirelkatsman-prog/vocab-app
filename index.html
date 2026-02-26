@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amirnet Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+<script src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1917;
+    --surface2: #242220;
+    --border: #2e2c29;
+    --text: #f0ede8;
+    --text-muted: #7a7570;
+    --accent: #e8c547;
+    --accent-dim: #c9a930;
+    --green: #5dba7d;
+    --red: #e05c5c;
+    --blue: #6ba3e8;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* LAYOUT */
+  #app { display:flex; flex-direction:column; min-height:100vh; }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--text-muted); font-style: italic; }
+  .nav-actions { display:flex; gap:8px; }
+  .nav-actions button {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .nav-actions button:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* MAIN */
+  main { flex:1; padding: 24px; max-width: 680px; margin: 0 auto; width:100%; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 3px;
+    margin-bottom: 28px;
+  }
+  .tab {
+    flex:1; padding: 8px 4px;
+    border: none; background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface2); color: var(--text); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* PANELS */
+  .panel { display:none; }
+  .panel.active { display:block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* BATCH SELECTOR */
+  .batch-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .batch-btn {
+    flex:1; padding: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .batch-btn:hover, .batch-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,197,71,0.06);
+  }
+  .batch-btn .bcount { display:block; font-size:20px; font-family:'DM Serif Display',serif; color:var(--text); }
+
+  /* WORD GRID */
+  .word-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .word-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .word-field label { font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); }
+  .word-field input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .word-field input:focus { outline:none; border-color: var(--accent); }
+  .word-pair { display:contents; }
+
+  /* WORD LIST in input */
+  #word-list-container { margin-bottom: 16px; }
+  .word-pair-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 24px;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .word-pair-row input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.15s;
+    width:100%;
+  }
+  .word-pair-row input:focus { outline:none; border-color: var(--accent); }
+  .remove-btn {
+    background:none; border:none; color:var(--text-muted);
+    cursor:pointer; font-size:16px; line-height:1;
+    padding:0; transition:color 0.15s;
+  }
+  .remove-btn:hover { color:var(--red); }
+
+  /* BUTTONS */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .btn-primary { background: var(--accent); color: #0f0e0c; }
+  .btn-primary:hover { background: var(--accent-dim); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--text-muted); }
+  .btn-ghost { background: none; border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+  .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* STUDY MODES */
+  .study-modes { display:flex; flex-direction:column; gap:8px; margin-bottom: 24px; }
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-card:hover { border-color: var(--accent); background: rgba(232,197,71,0.04); }
+  .mode-info .mode-name { font-size: 14px; margin-bottom: 3px; }
+  .mode-info .mode-desc { font-size: 11px; color: var(--text-muted); }
+  .mode-count {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  /* FLASHCARD */
+  #flashcard-view { display:none; }
+  .fc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .fc-title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .fc-progress {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* THE CARD */
+  .card-scene {
+    perspective: 1000px;
+    margin-bottom: 20px;
+  }
+  .card {
+    width: 100%;
+    min-height: 220px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    top:0; left:0; right:0; bottom:0;
+    backface-visibility: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    min-height: 220px;
+  }
+  .card-front { border-color: var(--border); }
+  .card-back { transform: rotateY(180deg); border-color: var(--accent); background: rgba(232,197,71,0.05); }
+  .card-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .card-word {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    text-align: center;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .card-back .card-word { color: var(--accent); }
+  .card-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .fc-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .fc-btn {
+    padding: 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .fc-got { background: rgba(93,186,125,0.15); color: var(--green); border: 1px solid rgba(93,186,125,0.3); }
+  .fc-got:hover { background: rgba(93,186,125,0.25); }
+  .fc-more { background: rgba(224,92,92,0.15); color: var(--red); border: 1px solid rgba(224,92,92,0.3); }
+  .fc-more:hover { background: rgba(224,92,92,0.25); }
+
+  .fc-flip-hint { text-align:center; font-size:11px; color:var(--text-muted); letter-spacing:0.05em; }
+  .kbd {
+    display:inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size:10px;
+    color: var(--text-muted);
+  }
+
+  /* SESSION COMPLETE */
+  #session-complete { display:none; text-align:center; padding: 40px 20px; }
+  .complete-icon { font-size: 48px; margin-bottom: 16px; }
+  .complete-title { font-family: 'DM Serif Display', serif; font-size: 32px; margin-bottom: 8px; }
+  .complete-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 32px; line-height: 1.6; }
+  .complete-stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .cs { text-align:center; }
+  .cs-num { font-family: 'DM Serif Display', serif; font-size: 28px; }
+  .cs-num.green { color: var(--green); }
+  .cs-num.red { color: var(--red); }
+  .cs-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing:0.07em; }
+
+  /* WORD DATABASE */
+  .search-input {
+    width:100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { outline:none; border-color: var(--accent); }
+
+  .word-table { width:100%; border-collapse:collapse; }
+  .word-table th {
+    text-align:left; padding: 8px 10px;
+    font-size:10px; text-transform:uppercase; letter-spacing:0.08em;
+    color: var(--text-muted); border-bottom: 1px solid var(--border);
+  }
+  .word-table td { padding: 10px 10px; border-bottom: 1px solid rgba(46,44,41,0.5); font-size:13px; }
+  .word-table tr:last-child td { border-bottom:none; }
+  .tag {
+    display:inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+  }
+  .tag-got { background: rgba(93,186,125,0.15); color: var(--green); }
+  .tag-more { background: rgba(224,92,92,0.15); color: var(--red); }
+  .tag-new { background: rgba(107,163,232,0.15); color: var(--blue); }
+
+  .empty-state {
+    text-align:center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size:36px; margin-bottom:12px; }
+  .empty-title { font-family: 'DM Serif Display', serif; font-size:22px; color:var(--text); margin-bottom:8px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 20px; border-radius: 6px;
+    font-size: 13px; transition: transform 0.3s ease; z-index:999;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* REVIEW PANEL */
+  .review-batch {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .review-batch-title {
+    font-size:11px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--text-muted); margin-bottom:12px;
+  }
+  .review-word-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .review-word-item {
+    background: var(--surface2);
+    border-radius:4px;
+    padding:8px;
+    font-size:12px;
+  }
+  .review-word-item .rw { color:var(--text); }
+  .review-word-item .rt { color:var(--text-muted); font-size:11px; margin-top:2px; }
+
+  /* Hebrew / RTL text */
+  .he {
+    font-family: 'Heebo', 'Arial Hebrew', sans-serif;
+    direction: rtl;
+    unicode-bidi: embed;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .card-back .card-word {
+    font-family: 'Heebo', 'Arial Hebrew', sans-serif;
+    direction: rtl;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  @media(max-width:480px) {
+    main { padding:16px; }
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .stats-bar .stat-card:last-child { grid-column: span 2; }
+    .review-word-grid { grid-template-columns: 1fr 1fr; }
+    .fc-actions { grid-template-columns: 1fr 1fr; }
+    .card-word { font-size:28px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <nav>
+    <div class="logo">vocab<span>·lab</span></div>
+    <div class="nav-actions">
+      <button onclick="exportData()">Export</button>
+      <button onclick="document.getElementById('importFile').click()">Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button id="gdrive-btn" onclick="handleDriveBtn()" style="border-color:#4a8c5c;color:#5dba7d;">☁ Drive</button>
+    </div>
+  </nav>
+  <!-- DRIVE STATUS BAR -->
+  <div id="drive-bar" style="display:none;background:#1a2e1f;border-bottom:1px solid #2e4a35;padding:8px 24px;font-size:11px;color:#5dba7d;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span id="drive-status-text">☁ מחובר ל־Google Drive</span>
+    <div style="display:flex;gap:8px;">
+      <button onclick="drivePush()" style="background:none;border:1px solid #2e4a35;color:#5dba7d;padding:3px 10px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:.05em;">↑ שמור</button>
+      <button onclick="drivePull()" style="background:none;border:1px solid #2e4a35;color:#5dba7d;padding:3px 10px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:.05em;">↓ טען</button>
+      <button onclick="driveSignOut()" style="background:none;border:1px solid #2e4a35;color:#7a7570;padding:3px 10px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:.05em;">התנתק</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('home')">Home</button>
+      <button class="tab" onclick="switchTab('add')">Add Words</button>
+      <button class="tab" onclick="switchTab('study')">Study</button>
+      <button class="tab" onclick="switchTab('words')">All Words</button>
+    </div>
+
+    <!-- HOME PANEL -->
+    <div id="panel-home" class="panel active">
+      <div class="section-title">Good day.</div>
+      <div class="section-sub">Your Amirnet preparation hub. Track words, flip cards, conquer the exam.</div>
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total">0</div>
+          <div class="stat-label">Total Words</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-mastered">0</div>
+          <div class="stat-label">Mastered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-practice">0</div>
+          <div class="stat-label">Need Practice</div>
+        </div>
+      </div>
+
+      <!-- TODAY BATCHES OVERVIEW -->
+      <div class="section-title" style="font-size:18px;margin-bottom:12px;">Today's Batches</div>
+      <div id="today-batches-overview"></div>
+
+      <div style="margin-top:24px;">
+        <div class="section-title" style="font-size:18px;margin-bottom:12px;">Quick Study</div>
+        <div class="study-modes" id="quick-modes">
+          <div class="mode-card" onclick="startSession('today-all')">
+            <div class="mode-info">
+              <div class="mode-name">Today — All 30</div>
+              <div class="mode-desc">Daily summary session</div>
+            </div>
+            <div class="mode-count" id="qm-today">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('practice')">
+            <div class="mode-info">
+              <div class="mode-name">Need Practice</div>
+              <div class="mode-desc">Words marked for review</div>
+            </div>
+            <div class="mode-count" id="qm-practice">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('all')">
+            <div class="mode-info">
+              <div class="mode-name">Master Database</div>
+              <div class="mode-desc">Review all accumulated words</div>
+            </div>
+            <div class="mode-count" id="qm-all">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD WORDS PANEL -->
+    <div id="panel-add" class="panel">
+      <div class="section-title">Add Words</div>
+      <div class="section-sub">Select a batch and enter up to 10 words with their translations.</div>
+
+      <div class="batch-row">
+        <div class="batch-btn" id="bsel-1" onclick="selectBatch(1)">
+          <span class="bcount" id="bcount-1">0</span>Batch 1
+        </div>
+        <div class="batch-btn" id="bsel-2" onclick="selectBatch(2)">
+          <span class="bcount" id="bcount-2">0</span>Batch 2
+        </div>
+        <div class="batch-btn" id="bsel-3" onclick="selectBatch(3)">
+          <span class="bcount" id="bcount-3">0</span>Batch 3
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+        <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;">Batch <span id="current-batch-label">1</span> — 
+        <span id="current-batch-date" style="color:var(--text-muted)"></span></span>
+        <div style="flex:1"></div>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;" onclick="clearBatch()">Clear Batch</button>
+      </div>
+
+      <div id="word-list-container"></div>
+
+      <div class="btn-row" style="margin-bottom:20px;">
+        <button class="btn btn-ghost" onclick="addWordRow()" id="add-row-btn">+ Add Row</button>
+        <button class="btn btn-primary" onclick="saveBatch()">Save Batch</button>
+      </div>
+
+      <div id="batch-preview" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- STUDY PANEL -->
+    <div id="panel-study" class="panel">
+      <div id="study-home">
+        <div class="section-title">Study</div>
+        <div class="section-sub">Choose a session to begin.</div>
+
+        <div class="study-modes">
+          <div class="mode-card" onclick="startSession('batch-1')">
+            <div class="mode-info">
+              <div class="mode-name">Batch 1</div>
+              <div class="mode-desc">Today's first 10 words</div>
+            </div>
+            <div class="mode-count" id="sm-b1">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('batch-2')">
+            <div class="mode-info">
+              <div class="mode-name">Batch 2</div>
+              <div class="mode-desc">Today's second 10 words</div>
+            </div>
+            <div class="mode-count" id="sm-b2">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('batch-3')">
+            <div class="mode-info">
+              <div class="mode-name">Batch 3</div>
+              <div class="mode-desc">Today's third 10 words</div>
+            </div>
+            <div class="mode-count" id="sm-b3">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('today-all')">
+            <div class="mode-info">
+              <div class="mode-name">Today — All</div>
+              <div class="mode-desc">All 30 new words</div>
+            </div>
+            <div class="mode-count" id="sm-today">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('practice')">
+            <div class="mode-info">
+              <div class="mode-name">Need Practice</div>
+              <div class="mode-desc">Prioritized review queue</div>
+            </div>
+            <div class="mode-count" id="sm-practice">0</div>
+          </div>
+          <div class="mode-card" onclick="startSession('all')">
+            <div class="mode-info">
+              <div class="mode-name">All Words</div>
+              <div class="mode-desc">Full master database</div>
+            </div>
+            <div class="mode-count" id="sm-all">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLASHCARD VIEW -->
+      <div id="flashcard-view">
+        <div class="fc-header">
+          <span class="fc-title" id="fc-session-title">Batch 1</span>
+          <span class="fc-progress"><span id="fc-current">1</span> / <span id="fc-total">10</span></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="fc-progress-fill"></div></div>
+
+        <div class="card-scene">
+          <div class="card" id="fc-card" onclick="flipCard()">
+            <div class="card-face card-front">
+              <div class="card-label">Word</div>
+              <div class="card-word" id="fc-word">—</div>
+              <div class="card-hint">click to reveal translation</div>
+            </div>
+            <div class="card-face card-back">
+              <div class="card-label">Translation</div>
+              <div class="card-word" id="fc-translation">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-actions">
+          <button class="fc-btn fc-got" onclick="markWord('got')">
+            ✓ Got it <span class="kbd">→</span>
+          </button>
+          <button class="fc-btn fc-more" onclick="markWord('more')">
+            ✗ More practice <span class="kbd">←</span>
+          </button>
+        </div>
+        <div class="fc-flip-hint"><span class="kbd">Space</span> to flip</div>
+
+        <div style="margin-top:20px;text-align:center;">
+          <button class="btn btn-ghost" onclick="exitSession()">← Back to Study</button>
+        </div>
+      </div>
+
+      <!-- SESSION COMPLETE -->
+      <div id="session-complete">
+        <div class="complete-icon">🎉</div>
+        <div class="complete-title">Session Complete!</div>
+        <div class="complete-sub" id="complete-sub">You reviewed all words in this session.</div>
+        <div class="complete-stats">
+          <div class="cs"><div class="cs-num green" id="cs-got">0</div><div class="cs-label">Got it</div></div>
+          <div class="cs"><div class="cs-num red" id="cs-more">0</div><div class="cs-label">More practice</div></div>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn btn-secondary" onclick="restartSession()">Retry Session</button>
+          <button class="btn btn-primary" onclick="exitSession()">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL WORDS PANEL -->
+    <div id="panel-words" class="panel">
+      <div class="section-title">Word Database</div>
+      <div class="section-sub">All accumulated words. Search, filter, and track your progress.</div>
+      <input type="text" class="search-input" placeholder="Search words or translations..." oninput="renderWordList(this.value)" id="word-search">
+      <div id="filter-btns" style="display:flex;gap:6px;margin-bottom:14px;">
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;" onclick="setFilter('all')">All</button>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;" onclick="setFilter('got')">Mastered</button>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;" onclick="setFilter('more')">Practice</button>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px;" onclick="setFilter('new')">New</button>
+      </div>
+      <div id="word-list-display"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ==================== DATA MODEL ====================
+let db = {
+  words: [], // {id, word, translation, status:'new'|'got'|'more', addedDate, batch:1|2|3, practiceCount}
+  currentBatch: 1
+};
+
+const TODAY = new Date().toISOString().split('T')[0];
+
+function loadDB() {
+  const saved = localStorage.getItem('vocablab_db');
+  if (saved) db = JSON.parse(saved);
+}
+
+function saveDB() {
+  localStorage.setItem('vocablab_db', JSON.stringify(db));
+}
+
+function getTodayWords(batch) {
+  return db.words.filter(w => w.addedDate === TODAY && w.batch === batch);
+}
+
+function getAllTodayWords() {
+  return db.words.filter(w => w.addedDate === TODAY);
+}
+
+function getPracticeWords() {
+  // Words marked as 'more' — weighted: practiceCount higher = more priority
+  const words = db.words.filter(w => w.status === 'more' || w.status === 'new');
+  // Sort by practice count descending (more needed = show more)
+  return [...words].sort((a,b) => (b.practiceCount||0) - (a.practiceCount||0));
+}
+
+// ==================== SESSION ====================
+let session = {
+  words: [],
+  index: 0,
+  flipped: false,
+  got: 0,
+  more: 0,
+  title: '',
+  type: ''
+};
+
+function startSession(type) {
+  let words = [];
+  let title = '';
+
+  if (type === 'batch-1') { words = getTodayWords(1); title = 'Batch 1'; }
+  else if (type === 'batch-2') { words = getTodayWords(2); title = 'Batch 2'; }
+  else if (type === 'batch-3') { words = getTodayWords(3); title = 'Batch 3'; }
+  else if (type === 'today-all') { words = getAllTodayWords(); title = 'Today — All'; }
+  else if (type === 'practice') {
+    words = getPracticeWords();
+    if (!words.length) words = db.words.filter(w => w.status === 'more');
+    title = 'Need Practice';
+  }
+  else if (type === 'all') { words = [...db.words]; title = 'All Words'; }
+
+  if (!words.length) { showToast('No words in this set yet!'); return; }
+
+  // Shuffle
+  words = words.sort(() => Math.random() - 0.5);
+
+  session = { words, index: 0, flipped: false, got: 0, more: 0, title, type };
+
+  document.getElementById('study-home').style.display = 'none';
+  document.getElementById('session-complete').style.display = 'none';
+  document.getElementById('flashcard-view').style.display = 'block';
+  switchTab('study');
+
+  renderCard();
+}
+
+function renderCard() {
+  const w = session.words[session.index];
+  document.getElementById('fc-word').textContent = w.word;
+  document.getElementById('fc-translation').textContent = w.translation;
+  document.getElementById('fc-current').textContent = session.index + 1;
+  document.getElementById('fc-total').textContent = session.words.length;
+  document.getElementById('fc-session-title').textContent = session.title;
+
+  const pct = ((session.index) / session.words.length) * 100;
+  document.getElementById('fc-progress-fill').style.width = pct + '%';
+
+  // Reset flip
+  session.flipped = false;
+  document.getElementById('fc-card').classList.remove('flipped');
+}
+
+function flipCard() {
+  session.flipped = !session.flipped;
+  document.getElementById('fc-card').classList.toggle('flipped', session.flipped);
+}
+
+function markWord(status) {
+  const w = session.words[session.index];
+  const dbWord = db.words.find(x => x.id === w.id);
+  if (dbWord) {
+    dbWord.status = status === 'got' ? 'got' : 'more';
+    if (status === 'more') dbWord.practiceCount = (dbWord.practiceCount||0) + 1;
+    saveDB();
+    // Auto-push to Drive if connected (debounced)
+    clearTimeout(window._driveAutoSave);
+    window._driveAutoSave = setTimeout(() => {
+      if (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken()) drivePush();
+    }, 3000);
+  }
+  if (status === 'got') session.got++;
+  else session.more++;
+
+  session.index++;
+  if (session.index >= session.words.length) {
+    showComplete();
+  } else {
+    renderCard();
+  }
+  updateCounts();
+}
+
+function showComplete() {
+  document.getElementById('flashcard-view').style.display = 'none';
+  document.getElementById('session-complete').style.display = 'block';
+  document.getElementById('cs-got').textContent = session.got;
+  document.getElementById('cs-more').textContent = session.more;
+  document.getElementById('complete-sub').textContent =
+    `You reviewed ${session.words.length} words. ${session.got} mastered, ${session.more} need more practice.`;
+  const pct = document.getElementById('fc-progress-fill');
+  if (pct) pct.style.width = '100%';
+}
+
+function restartSession() {
+  startSession(session.type);
+}
+
+function exitSession() {
+  document.getElementById('flashcard-view').style.display = 'none';
+  document.getElementById('session-complete').style.display = 'none';
+  document.getElementById('study-home').style.display = 'block';
+  updateCounts();
+}
+
+// ==================== ADD WORDS ====================
+let currentBatch = 1;
+let wordRows = [];
+
+function selectBatch(n) {
+  currentBatch = n;
+  [1,2,3].forEach(i => {
+    document.getElementById('bsel-'+i).classList.toggle('active', i===n);
+  });
+  document.getElementById('current-batch-label').textContent = n;
+  document.getElementById('current-batch-date').textContent = TODAY;
+  loadBatchIntoForm(n);
+}
+
+function loadBatchIntoForm(batch) {
+  const existing = getTodayWords(batch);
+  wordRows = existing.length > 0
+    ? existing.map(w => ({word: w.word, translation: w.translation}))
+    : Array.from({length:5}, () => ({word:'', translation:''}));
+  renderWordRows();
+}
+
+function renderWordRows() {
+  const container = document.getElementById('word-list-container');
+  container.innerHTML = '';
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 24px;gap:6px;margin-bottom:4px;';
+  hdr.innerHTML = `<span style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);">Word</span>
+    <span style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);">Translation</span><span></span>`;
+  container.appendChild(hdr);
+
+  wordRows.forEach((row, i) => {
+    const div = document.createElement('div');
+    div.className = 'word-pair-row';
+    div.innerHTML = `
+      <input type="text" placeholder="Word ${i+1}" value="${escHtml(row.word)}"
+        oninput="wordRows[${i}].word=this.value" />
+      <input type="text" placeholder="Translation" value="${escHtml(row.translation)}"
+        style="direction:rtl;font-family:'Heebo','Arial Hebrew',sans-serif;"
+        oninput="wordRows[${i}].translation=this.value" />
+      <button class="remove-btn" onclick="removeRow(${i})">×</button>
+    `;
+    container.appendChild(div);
+  });
+
+  document.getElementById('add-row-btn').style.display = wordRows.length >= 10 ? 'none' : '';
+}
+
+function addWordRow() {
+  if (wordRows.length >= 10) return;
+  wordRows.push({word:'', translation:''});
+  renderWordRows();
+}
+
+function removeRow(i) {
+  wordRows.splice(i, 1);
+  renderWordRows();
+}
+
+function saveBatch() {
+  const filled = wordRows.filter(r => r.word.trim() && r.translation.trim());
+  if (!filled.length) { showToast('Add at least one word.'); return; }
+
+  // Remove existing today's batch words for this batch
+  db.words = db.words.filter(w => !(w.addedDate === TODAY && w.batch === currentBatch));
+
+  filled.forEach(r => {
+    db.words.push({
+      id: Date.now() + '_' + Math.random().toString(36).substr(2,6),
+      word: r.word.trim(),
+      translation: r.translation.trim(),
+      status: 'new',
+      addedDate: TODAY,
+      batch: currentBatch,
+      practiceCount: 0
+    });
+  });
+
+  saveDB();
+  updateCounts();
+  showToast(`✓ Batch ${currentBatch} saved — ${filled.length} words`);
+  // Auto-push to Drive if connected
+  if (typeof gapi !== 'undefined' && gapi.client && gapi.client.getToken()) drivePush();
+}
+
+function clearBatch() {
+  wordRows = Array.from({length:5}, () => ({word:'', translation:''}));
+  renderWordRows();
+}
+
+// ==================== WORD LIST ====================
+let wordFilter = 'all';
+
+function setFilter(f) {
+  wordFilter = f;
+  renderWordList(document.getElementById('word-search').value);
+}
+
+function renderWordList(search='') {
+  let words = [...db.words];
+  if (wordFilter !== 'all') words = words.filter(w => w.status === wordFilter);
+  if (search) {
+    const s = search.toLowerCase();
+    words = words.filter(w => w.word.toLowerCase().includes(s) || w.translation.toLowerCase().includes(s));
+  }
+  // Newest first
+  words.sort((a,b) => b.addedDate.localeCompare(a.addedDate));
+
+  const el = document.getElementById('word-list-display');
+  if (!words.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">No words found</div>
+      <div>Add words in the "Add Words" tab</div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = `<table class="word-table">
+    <thead><tr><th>Word</th><th>Translation</th><th>Status</th></tr></thead>
+    <tbody>${words.map(w => `
+      <tr>
+        <td>${escHtml(w.word)}</td>
+        <td style="color:var(--text-muted)" class="he">${escHtml(w.translation)}</td>
+        <td><span class="tag tag-${w.status}">${w.status === 'got' ? 'Mastered' : w.status === 'more' ? 'Practice' : 'New'}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ==================== TABS ====================
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const idx = ['home','add','study','words'].indexOf(name);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+
+  if (name === 'add') {
+    selectBatch(currentBatch);
+    updateBatchCounts();
+  }
+  if (name === 'words') renderWordList('');
+  if (name === 'home') renderHomeOverview();
+  updateCounts();
+}
+
+// ==================== STATS ====================
+function updateCounts() {
+  const total = db.words.length;
+  const mastered = db.words.filter(w => w.status === 'got').length;
+  const practice = db.words.filter(w => w.status === 'more').length;
+  const todayAll = getAllTodayWords().length;
+  const practiceWords = getPracticeWords().length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-mastered').textContent = mastered;
+  document.getElementById('stat-practice').textContent = practice;
+
+  // study panel
+  ['1','2','3'].forEach(b => {
+    const el = document.getElementById('sm-b'+b);
+    if (el) el.textContent = getTodayWords(parseInt(b)).length;
+  });
+  const smToday = document.getElementById('sm-today');
+  if (smToday) smToday.textContent = todayAll;
+  const smPractice = document.getElementById('sm-practice');
+  if (smPractice) smPractice.textContent = practiceWords;
+  const smAll = document.getElementById('sm-all');
+  if (smAll) smAll.textContent = total;
+
+  // home quick modes
+  const qmToday = document.getElementById('qm-today');
+  if (qmToday) qmToday.textContent = todayAll;
+  const qmPractice = document.getElementById('qm-practice');
+  if (qmPractice) qmPractice.textContent = practiceWords;
+  const qmAll = document.getElementById('qm-all');
+  if (qmAll) qmAll.textContent = total;
+
+  updateBatchCounts();
+}
+
+function updateBatchCounts() {
+  [1,2,3].forEach(b => {
+    const el = document.getElementById('bcount-'+b);
+    if (el) el.textContent = getTodayWords(b).length;
+  });
+}
+
+function renderHomeOverview() {
+  const container = document.getElementById('today-batches-overview');
+  const batches = [1,2,3].map(b => ({batch: b, words: getTodayWords(b)}));
+  const hasSomething = batches.some(b => b.words.length > 0);
+
+  if (!hasSomething) {
+    container.innerHTML = `<div class="empty-state" style="padding:24px 0;">
+      <div class="empty-icon">📝</div>
+      <div class="empty-title">No words today yet</div>
+      <div>Head to "Add Words" to start your first batch.</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = batches.map(({batch, words}) => `
+    <div class="review-batch" ${words.length===0?'style="opacity:.4"':''}>
+      <div class="review-batch-title">Batch ${batch} — ${words.length}/10 words</div>
+      ${words.length ? `<div class="review-word-grid">
+        ${words.map(w => `<div class="review-word-item"><div class="rw">${escHtml(w.word)}</div><div class="rt he">${escHtml(w.translation)}</div></div>`).join('')}
+      </div>` : '<div style="font-size:12px;color:var(--text-muted);">Empty — add words in Add Words tab</div>'}
+    </div>
+  `).join('');
+}
+
+// ==================== EXPORT / IMPORT ====================
+function exportData() {
+  const json = JSON.stringify(db, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vocablab-${TODAY}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Data exported!');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      db = JSON.parse(evt.target.result);
+      saveDB();
+      updateCounts();
+      renderHomeOverview();
+      showToast('✓ Data imported — ' + db.words.length + ' words');
+    } catch {
+      showToast('Invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ==================== GOOGLE DRIVE SYNC ====================
+// ⚠️  הוראות הגדרה — קרא לפני שימוש:
+// 1. לך ל: https://console.cloud.google.com/
+// 2. צור פרויקט חדש (New Project)
+// 3. APIs & Services → Enable APIs → חפש "Google Drive API" → Enable
+// 4. APIs & Services → Credentials → Create Credentials → OAuth 2.0 Client ID
+// 5. Application type: "Web application"
+// 6. Authorized JavaScript origins: הוסף את הנתיב המלא לקובץ שלך, לדוגמה:
+//    file:///C:/Users/YourName/Desktop/vocab-app.html
+//    (העתק מהכתובת בדפדפן בדיוק כפי שהיא)
+// 7. העתק את ה-Client ID והחלף את הטקסט YOUR_CLIENT_ID_HERE למטה
+
+const GDRIVE_CLIENT_ID = localStorage.getItem('vocablab_client_id') || 'YOUR_CLIENT_ID_HERE';
+const GDRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.appdata';
+const GDRIVE_FILENAME = 'vocablab_data.json';
+const GDRIVE_SPACE = 'appDataFolder';
+
+let driveFileId = null;
+let tokenClient = null;
+let gapiReady = false;
+let gisReady = false;
+
+function gapiLoaded() {
+  gapi.load('client', async () => {
+    await gapi.client.init({});
+    await gapi.client.load('https://www.googleapis.com/discovery/v1/apis/drive/v3/rest');
+    gapiReady = true;
+    maybeEnableDrive();
+  });
+}
+
+function gisLoaded() {
+  if (!GDRIVE_CLIENT_ID || GDRIVE_CLIENT_ID === 'YOUR_CLIENT_ID_HERE') return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GDRIVE_CLIENT_ID,
+    scope: GDRIVE_SCOPES,
+    callback: async (resp) => {
+      if (resp.error) { showToast('שגיאת כניסה: ' + resp.error); return; }
+      onDriveSignedIn();
+    }
+  });
+  gisReady = true;
+  maybeEnableDrive();
+}
+
+function maybeEnableDrive() {
+  if (!gapiReady || !gisReady) return;
+  // If token already exists in session
+  if (gapi.client.getToken()) onDriveSignedIn();
+}
+
+function handleDriveBtn() {
+  if (!GDRIVE_CLIENT_ID || GDRIVE_CLIENT_ID === 'YOUR_CLIENT_ID_HERE') {
+    showDriveSetupModal();
+    return;
+  }
+  if (!gisReady || !gapiReady) { showToast('Google API עדיין נטען...'); return; }
+  if (gapi.client.getToken()) {
+    // Already signed in — show bar
+    document.getElementById('drive-bar').style.display = 'flex';
+    return;
+  }
+  tokenClient.requestAccessToken({prompt: 'consent'});
+}
+
+async function onDriveSignedIn() {
+  document.getElementById('drive-bar').style.display = 'flex';
+  document.getElementById('gdrive-btn').style.color = '#5dba7d';
+  document.getElementById('gdrive-btn').textContent = '☁ מחובר';
+  // Try to find existing file
+  driveFileId = await findDriveFile();
+  if (driveFileId) {
+    showToast('☁ מחובר — נמצא קובץ שמור ב־Drive');
+    // Auto pull if local db is empty
+    if (db.words.length === 0) await drivePull();
+  } else {
+    showToast('☁ מחובר — ראשון פעם? לחץ "שמור" לסנכרן');
+  }
+}
+
+function driveSignOut() {
+  const token = gapi.client.getToken();
+  if (token) google.accounts.oauth2.revoke(token.access_token, () => {});
+  gapi.client.setToken('');
+  driveFileId = null;
+  document.getElementById('drive-bar').style.display = 'none';
+  document.getElementById('gdrive-btn').textContent = '☁ Drive';
+  showToast('התנתקת מ־Google Drive');
+}
+
+async function findDriveFile() {
+  try {
+    const res = await gapi.client.drive.files.list({
+      spaces: GDRIVE_SPACE,
+      q: `name='${GDRIVE_FILENAME}'`,
+      fields: 'files(id,name)'
+    });
+    const files = res.result.files;
+    return files && files.length ? files[0].id : null;
+  } catch(e) { return null; }
+}
+
+async function drivePush() {
+  setDriveStatus('☁ שומר...');
+  try {
+    const content = JSON.stringify(db);
+    const metadata = { name: GDRIVE_FILENAME, parents: driveFileId ? undefined : [GDRIVE_SPACE] };
+    const token = gapi.client.getToken().access_token;
+
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], {type:'application/json'}));
+    form.append('file', new Blob([content], {type:'application/json'}));
+
+    const url = driveFileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    const method = driveFileId ? 'PATCH' : 'POST';
+
+    const res = await fetch(url, { method, headers: { Authorization: 'Bearer ' + token }, body: form });
+    const data = await res.json();
+    if (data.id) driveFileId = data.id;
+    setDriveStatus('☁ נשמר בהצלחה ✓');
+    setTimeout(() => setDriveStatus('☁ מחובר ל־Google Drive'), 3000);
+  } catch(e) {
+    setDriveStatus('☁ שגיאה בשמירה');
+    showToast('שגיאה: ' + e.message);
+  }
+}
+
+async function drivePull() {
+  if (!driveFileId) { driveFileId = await findDriveFile(); }
+  if (!driveFileId) { showToast('לא נמצא קובץ ב־Drive — לחץ "שמור" תחילה'); return; }
+  setDriveStatus('☁ טוען...');
+  try {
+    const token = gapi.client.getToken().access_token;
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,
+      { headers: { Authorization: 'Bearer ' + token } }
+    );
+    const data = await res.json();
+    db = data;
+    saveDB();
+    updateCounts();
+    renderHomeOverview();
+    setDriveStatus('☁ נטען בהצלחה ✓ — ' + db.words.length + ' מילים');
+    setTimeout(() => setDriveStatus('☁ מחובר ל־Google Drive'), 3000);
+  } catch(e) {
+    setDriveStatus('☁ שגיאה בטעינה');
+    showToast('שגיאה: ' + e.message);
+  }
+}
+
+function setDriveStatus(msg) {
+  document.getElementById('drive-status-text').textContent = msg;
+}
+
+function showDriveSetupModal() {
+  const existing = document.getElementById('setup-modal');
+  if (existing) { existing.style.display='flex'; return; }
+
+  const modal = document.createElement('div');
+  modal.id = 'setup-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.innerHTML = `
+    <div style="background:#1a1917;border:1px solid #2e2c29;border-radius:12px;padding:28px;max-width:480px;width:100%;font-family:DM Mono,monospace;">
+      <div style="font-family:DM Serif Display,serif;font-size:22px;margin-bottom:8px;color:#f0ede8;">הגדרת Google Drive</div>
+      <div style="font-size:12px;color:#7a7570;margin-bottom:20px;line-height:1.7;">
+        כדי לסנכרן בין מחשב לטלפון צריך Client ID מ־Google.<br>
+        תהליך חד-פעמי — לוקח כ-5 דקות.
+      </div>
+      <ol style="font-size:12px;color:#c0bdb8;line-height:2;padding-right:20px;">
+        <li>לך ל: <a href="https://console.cloud.google.com/" target="_blank" style="color:#e8c547;">console.cloud.google.com</a></li>
+        <li>צור פרויקט חדש (New Project)</li>
+        <li>APIs & Services ← Enable APIs ← חפש "Google Drive API" ← Enable</li>
+        <li>Credentials ← Create Credentials ← OAuth 2.0 Client ID</li>
+        <li>Type: <b style="color:#f0ede8;">Web application</b></li>
+        <li>Authorized JS origins: הוסף את הכתובת של הקובץ מהדפדפן</li>
+        <li>העתק את ה-Client ID לכאן:</li>
+      </ol>
+      <input id="client-id-input" type="text" placeholder="מדביק כאן את ה-Client ID..." 
+        style="width:100%;background:#0f0e0c;border:1px solid #2e2c29;color:#f0ede8;padding:10px;border-radius:6px;font-family:inherit;font-size:12px;margin:12px 0;direction:ltr;">
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button onclick="saveClientId()" style="flex:1;background:#e8c547;color:#0f0e0c;border:none;padding:10px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;">שמור והתחבר</button>
+        <button onclick="document.getElementById('setup-modal').style.display='none'" style="background:none;border:1px solid #2e2c29;color:#7a7570;padding:10px 16px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px;">ביטול</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function saveClientId() {
+  const val = document.getElementById('client-id-input').value.trim();
+  if (!val || !val.includes('.apps.googleusercontent.com')) {
+    showToast('Client ID לא תקין — צריך להסתיים ב-.apps.googleusercontent.com');
+    return;
+  }
+  localStorage.setItem('vocablab_client_id', val);
+  showToast('נשמר! רענן את הדף כדי להפעיל את החיבור.');
+  document.getElementById('setup-modal').style.display = 'none';
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  const fcView = document.getElementById('flashcard-view');
+  if (fcView.style.display === 'none' || !fcView.style.display === '') return;
+
+  if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+  if (e.code === 'ArrowRight') markWord('got');
+  if (e.code === 'ArrowLeft') markWord('more');
+});
+
+// ==================== UTILS ====================
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ==================== INIT ====================
+loadDB();
+selectBatch(1);
+updateCounts();
+renderHomeOverview();
+</script>
+</body>
+</html>
